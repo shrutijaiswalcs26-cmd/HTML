@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated Ram Particle Effect</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #050505;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Off-screen canvas image ke pixels read karne ke liye
+    const off = document.createElement("canvas");
+    const octx = off.getContext("2d");
+
+    let particles = [];
+    const mouse = { x: null, y: null, radius: 80 };
+
+    window.addEventListener("mousemove", (e) => {
+      mouse.x = e.x;
+      mouse.y = e.y;
+    });
+
+    window.addEventListener("mouseout", () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    class Particle {
+      constructor(targetX, targetY, color) {
+        // Shuru mein particles random jagah se aayenge
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.color = color;
+        this.size = 2;
+        this.vx = 0;
+        this.vy = 0;
+        this.ease = 0.06;
+        this.friction = 0.85;
+      }
+
+      update() {
+        // Mouse se door hatne ka effect
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = this.x - mouse.x;
+          const dy = this.y - mouse.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < mouse.radius) {
+            const force = (mouse.radius - dist) / mouse.radius;
+            const angle = Math.atan2(dy, dx);
+            this.vx += Math.cos(angle) * force * 6;
+            this.vy += Math.sin(angle) * force * 6;
+          }
+        }
+
+        // Apni asli jagah (image shape) par wapas aana
+        this.vx += (this.targetX - this.x) * this.ease;
+        this.vy += (this.targetY - this.y) * this.ease;
+
+        this.vx *= this.friction;
+        this.vy *= this.friction;
+
+        this.x += this.vx;
+        this.y += this.vy;
+      }
+
+      draw() {
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+      }
+    }
+
+    const img = new Image();
+    img.src = "image/ram.png"; // Aapke folder ke hisab se exact path
+
+    img.onload = () => {
+      const boxW = 350;
+      const boxH = 500;
+      off.width = boxW;
+      off.height = boxH;
+
+      const scale = Math.min(boxW / img.width, boxH / img.height);
+      const iw = img.width * scale;
+      const ih = img.height * scale;
+
+      // Image ko off-screen canvas ke center mein draw karein
+      const offsetX = (boxW - iw) / 2;
+      const offsetY = (boxH - ih) / 2;
+      octx.drawImage(img, offsetX, offsetY, iw, ih);
+
+      const pixels = octx.getImageData(0, 0, boxW, boxH).data;
+      particles = [];
+
+      // Screen ke center mein lane ke liye offset
+      const startX = (canvas.width - boxW) / 2;
+      const startY = (canvas.height - boxH) / 2;
+
+      for (let y = 0; y < boxH; y += 3) {
+        for (let x = 0; x < boxW; x += 3) {
+          const index = (y * boxW + x) * 4;
+          const r = pixels[index];
+          const g = pixels[index + 1];
+          const b = pixels[index + 2];
+          const a = pixels[index + 3];
+
+          // Sirf visible pixels (jahan transparency nahi hai) ke particles banayein
+          if (a > 128) {
+            const color = `rgb(${r}, ${g}, ${b})`;
+            particles.push(new Particle(startX + x, startY + y, color));
+          }
+        }
+      }
+
+      animate();
+    };
+
+    function animate() {
+      ctx.fillStyle = "rgba(5, 5, 5, 0.25)"; // Halka glow trail effect
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>

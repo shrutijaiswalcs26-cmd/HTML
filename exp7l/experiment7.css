@@ -1,0 +1,62 @@
+
+    body{
+
+        display:inline-block;
+        margin-right:10px;
+        border:5px solid #ccc;
+        padding:10px;
+        background-color: #f0f0f0;
+         border-radius:5px ;
+
+    }
+    header{
+        display:inline-block;
+        margin-bottom: 10px;
+        padding: 10px;
+        background-color: #f0f0f0;
+        border-radius:5px;
+        text-align: center;
+    }
+    header span {
+        font-size: 24px;
+        font-weight:bold;
+        display:inline-block;
+
+
+    }
+    .inline-block-menu ul{
+        list-style-type: none;
+        padding:0;
+        margin:0;
+    }
+    .inline-block-menu li{
+        display:inline-block;
+        padding:10px 15px;
+        background-color: #940e0e;
+        border-radius: 5px;
+        text-decoration: none;
+        color: #333;
+    }
+    /* float-navigatin*/
+    .float-menu ul{
+        list-style:none;
+        padding:0;
+        margin:0;
+
+    } 
+    .float-menu li{
+        float:left;
+        margin-right:10px ;
+    }
+    .float-menu a{
+        display: block;
+        text-decoration: none;
+        padding:10px 5 px;
+        background: lightgreen;
+        color:purple;
+
+    }
+    /* clear example*/
+    .clear{
+        clear:both; 
+    }
